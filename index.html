@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 2041 | 자율주행 센서 융합 탐구</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --paper: #fcfaf4;
+    --black: #20221f;
+    --blue: #204d75;
+    --orange: #a64a2b;
+    --green: #53765f;
+    --purple: #6e617c;
+    --line: #d0d0c5;
+}
+
+body {
+    margin: 0;
+    background: #e8e8e2;
+    color: var(--black);
+    font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    line-height: 1.7;
+}
+
+header {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.issue {
+    font-size: 12px;
+    color: #666;
+    text-align: right;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px 25px;
+}
+
+/* 페이지 목차 */
+
+#navigation {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    border-top: 1px solid #777;
+    border-bottom: 1px solid #777;
+    padding: 10px 0;
+}
+
+#navigation button {
+    flex: 1;
+    border: none;
+    padding: 10px 5px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+#navigation button.active {
+    background: #20221f;
+    color: white;
+}
+
+/* 카드뉴스 */
+
+.book {
+    margin-top: 15px;
+    perspective: 1500px;
+    box-shadow: 0 15px 45px #00000020;
+}
+
+.page {
+    display: none;
+    background: var(--paper);
+    padding: 45px;
+    min-height: 680px;
+    border: 1px solid var(--line);
+}
+
+.page.active {
+    display: block;
+    animation: pageTurn 0.35s ease;
+    transform-origin: left center;
+}
+
+@keyframes pageTurn {
+    from {
+        opacity: 0.2;
+        transform: rotateY(-10deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: rotateY(0deg);
+    }
+}
+
+.kicker {
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: bold;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-family: "Batang", Georgia, serif;
+    font-size: clamp(45px, 7vw, 80px);
+    line-height: 1.2;
+    letter-spacing: -4px;
+    margin: 15px 0 25px;
+}
+
+h2 {
+    font-family: "Batang", Georgia, serif;
+    font-size: clamp(30px, 4.5vw, 52px);
+    line-height: 1.25;
+    letter-spacing: -2px;
+    margin: 10px 0 25px;
+}
+
+h3 {
+    font-size: 20px;
+}
+
+p {
+    margin: 10px 0 18px;
+}
+
+.lead {
+    font-size: 21px;
+}
+
+.small {
+    font-size: 13px;
+    color: #666;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 25px 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+.panel {
+    border: 1px solid var(--line);
+    background: #ffffff99;
+    padding: 20px;
+}
+
+.highlight {
+    background: #e5edf3;
+    padding: 18px;
+    border-left: 4px solid var(--blue);
+    margin: 20px 0;
+}
+
+.warning {
+    background: #f7e8df;
+    padding: 18px;
+    border-left: 4px solid var(--orange);
+    margin: 20px 0;
+}
+
+.formula {
+    background: #eeeee6;
+    padding: 20px;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.big-number {
+    font-size: 38px;
+    font-weight: bold;
+    color: var(--blue);
+    letter-spacing: -2px;
+}
+
+/* 버튼 */
+
+button {
+    font-family: inherit;
+}
+
+.controls {
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.controls button,
+.preset button,
+.action {
+    border: 1px solid #333;
+    color: #222;
+    background: var(--paper);
+    padding: 10px 18px;
+    cursor: pointer;
+}
+
+.controls button:hover,
+.preset button:hover,
+.action:hover {
+    background: #e1e5e7;
+}
+
+.controls button:last-child {
+    background: #20221f;
+    color: white;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#pageNumber {
+    font-size: 14px;
+    color: #666;
+}
+
+.preset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.preset button.selected {
+    background: #20221f;
+    color: white;
+}
+
+/* 슬라이더 */
+
+.slider-group {
+    margin: 20px 0;
+}
+
+.slider-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--blue);
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.output {
+    color: var(--blue);
+    font-weight: bold;
+}
+
+/* 표 */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 18px 0;
+}
+
+th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #eeeee6;
+}
+
+/* 그래프 */
+
+canvas {
+    width: 100%;
+    height: 260px;
+    display: block;
+    background: white;
+    border: 1px solid #ddd;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 95px 1fr 75px;
+    gap: 10px;
+    margin: 15px 0;
+    align-items: center;
+    font-size: 14px;
+}
+
+.bar-background {
+    background: #e7e7e0;
+    height: 20px;
+}
+
+.bar-fill {
+    height: 100%;
+    transition: width 0.25s;
+}
+
+.bar-value {
+    text-align: right;
+    font-weight: bold;
+}
+
+/* 표지 도식 */
+
+.road {
+    position: relative;
+    height: 330px;
+    background: #303636;
+    overflow: hidden;
+    border: 10px solid #e2e0d6;
+}
+
+.road-line {
+    height: 100%;
+    width: 3px;
+    background: repeating-linear-gradient(
+        to bottom,
+        white 0px,
+        white 25px,
+        transparent 25px,
+        transparent 50px
+    );
+    position: absolute;
+    left: 10%;
+}
+
+.road-line.right {
+    left: auto;
+    right: 10%;
+}
+
+.car {
+    width: 65px;
+    height: 115px;
+    background: #dce3e5;
+    border: 3px solid #111;
+    border-radius: 20px;
+    position: absolute;
+    bottom: 25px;
+    left: calc(50% - 32px);
+    z-index: 2;
+}
+
+.car::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 8px;
+    right: 8px;
+    height: 26px;
+    background: #354b60;
+    border-radius: 6px;
+}
+
+.target-car {
+    width: 48px;
+    height: 70px;
+    background: #b07156;
+    border-radius: 10px;
+    position: absolute;
+    top: 30px;
+    left: calc(50% - 24px);
+}
+
+.beam {
+    width: 240px;
+    height: 200px;
+    background: #4ea4df55;
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+    position: absolute;
+    bottom: 110px;
+    left: calc(50% - 120px);
+}
+
+.flow {
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--line);
+    background: white;
+    margin: 10px 0;
+}
+
+.arrow {
+    text-align: center;
+    font-size: 25px;
+    color: var(--blue);
+}
+
+footer {
+    font-size: 12px;
+    color: #666;
+    border-top: 1px solid var(--line);
+    margin-top: 30px;
+    padding-top: 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+a {
+    color: var(--blue);
+}
+
+@media (max-width: 700px) {
+    header {
+        padding: 15px 10px;
+    }
+
+    .brand {
+        font-size: 20px;
+    }
+
+    .container {
+        padding: 0 10px 20px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page {
+        padding: 23px;
+        min-height: 600px;
+    }
+
+    h1 {
+        letter-spacing: -2px;
+    }
+
+    #navigation button {
+        flex: auto;
+        padding: 7px;
+    }
+
+    .bar-row {
+        grid-template-columns: 70px 1fr 60px;
+        font-size: 12px;
+    }
+
+    .controls button {
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">공학 탐구 신문</div>
+    <div class="issue">
+        AI 2041 후속 탐구<br>
+        교과 연계 심화 탐구 프로젝트
+    </div>
+</header>
+
+<div class="container">
+
+<nav id="navigation"></nav>
+
+<div class="book" id="book">
+
+
+<!-- ==================== 1장 ==================== -->
+
+<section class="page active">
+
+<div class="kicker">01 | 자율주행과 센서 융합</div>
+
+<div class="grid">
+
+<div>
+
+<h1>센서는<br>항상 옳을까?</h1>
+
+<p class="lead">
+센서가 많아지면 자율주행 차량의 판단은
+항상 더 정확해질까?
+</p>
+
+<hr>
+
+<h3>탐구 주제</h3>
+
+<p>
+자율주행 센서 융합 방식에 따른 거리 측정 오차
+및 충돌 위험도 판단 정확도 분석
+</p>
+
+<p class="small">
+전기전자공학 · 인공지능기초 · 미적분Ⅰ
+</p>
+
+</div>
+
+<div>
+
+<div class="road">
+    <div class="road-line"></div>
+    <div class="road-line right"></div>
+    <div class="target-car"></div>
+    <div class="beam"></div>
+    <div class="car"></div>
+</div>
+
+<p class="small">
+자율주행 차량의 센서 탐지 영역을 단순화한 도식
+</p>
+
+<div class="grid">
+
+<div>
+<div class="big-number">3가지</div>
+실험 조건
+</div>
+
+<div>
+<div class="big-number">5,000</div>
+조건별 평가 데이터
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<footer>
+<span>AI 2041 심화 탐구</span>
+<span>01 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 2장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">02 | 탐구 동기</div>
+
+<h2>1학기 탐구에서 발견한 한계</h2>
+
+<div class="grid">
+
+<div>
+
+<p class="lead">
+『AI 2041』을 읽고 자율주행 차량의
+충돌 위험도를 판단하는 시뮬레이터를 제작하였다.
+</p>
+
+<p>
+차량 속도, 앞차와의 거리, 노면 상태,
+반응시간을 이용하여 정지거리를 계산하였다.
+</p>
+
+<div class="formula">
+정지거리 = vt + v² / (2μg)
+</div>
+
+<div class="warning">
+그러나 기존 탐구에서는 센서의 측정값이
+정확하다고 가정하였다.
+</div>
+
+<div class="highlight">
+실제 센서의 측정 오차가 발생하면
+판단 결과도 달라지지 않을까?
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>기존 시뮬레이터의 구조</h3>
+
+<div class="flow">차량 속도·거리·노면 상태 입력</div>
+<div class="arrow">↓</div>
+<div class="flow">반응거리 및 제동거리 계산</div>
+<div class="arrow">↓</div>
+<div class="flow">안전여유거리 계산</div>
+<div class="arrow">↓</div>
+<div class="flow">안전 · 주의 · 위험 분류</div>
+
+<p class="small">
+단순화된 교육용 모델이며 실제 주행 판단에는
+사용할 수 없다.
+</p>
+
+</div>
+
+</div>
+
+<footer>
+<span>기존 탐구에서 새로운 질문으로</span>
+<span>02 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 3장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">03 | 이론적 배경</div>
+
+<h2>같은 거리, 서로 다른 측정 원리</h2>
+
+<div class="grid">
+
+<div class="panel" style="border-top:5px solid #204d75">
+
+<h3>Radar | 레이더</h3>
+
+<canvas id="radarDiagram"></canvas>
+
+<p>
+전파의 반사 신호를 이용하여 거리와
+상대속도 등의 정보를 측정한다.
+</p>
+
+<ul>
+<li>전파 기반 측정</li>
+<li>환경과 물체의 반사 특성에 따라 오차 발생</li>
+</ul>
+
+</div>
+
+<div class="panel" style="border-top:5px solid #a64a2b">
+
+<h3>LiDAR | 라이다</h3>
+
+<canvas id="lidarDiagram"></canvas>
+
+<p>
+레이저의 반사 신호를 이용하여 거리 및
+공간 정보를 측정한다.
+</p>
+
+<ul>
+<li>레이저 기반 측정</li>
+<li>시야가 제한된 환경에서 측정이 어려울 수 있음</li>
+</ul>
+
+</div>
+
+</div>
+
+<div class="highlight">
+두 센서의 측정 원리와 오차 특성이 다르므로,
+정보를 결합하는 방법이 중요하다.
+</div>
+
+<p class="small">
+출처: 한국전자통신연구원(ETRI),
+자율주행 자동차 기술 동향 및 전천후 영상 레이더 연구
+</p>
+
+<footer>
+<span>센서의 물리적 원리</span>
+<span>03 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 4장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">04 | 탐구 가설 및 센서 융합</div>
+
+<h2>두 측정값을 어떻게 결합할까?</h2>
+
+<p>
+가설: 센서의 신뢰도를 반영한 가중평균은
+측정 오차를 줄일 것이다.
+</p>
+
+<div class="grid">
+
+<div class="panel">
+
+<h3>직접 측정값과 가중치 조절하기</h3>
+
+<div class="slider-group">
+
+<label>
+레이더 측정값
+<span class="output" id="radarValue"></span>
+</label>
+
+<input type="range" id="radarDistance"
+min="25" max="35" step="0.1" value="29">
+
+</div>
+
+<div class="slider-group">
+
+<label>
+라이다 측정값
+<span class="output" id="lidarValue"></span>
+</label>
+
+<input type="range" id="lidarDistance"
+min="25" max="35" step="0.1" value="33">
+
+</div>
+
+<div class="slider-group">
+
+<label>
+레이더 가중치
+<span class="output" id="weightValue"></span>
+</label>
+
+<input type="range" id="weight"
+min="0" max="100" step="1" value="75">
+
+</div>
+
+<button class="action" onclick="resetWeight()">
+초기화
+</button>
+
+</div>
+
+<div class="panel">
+
+<h3>실제 거리: 30m로 가정</h3>
+
+<div class="grid">
+
+<div>
+단순 평균
+<div class="big-number" id="simpleResult"></div>
+<p id="simpleError"></p>
+</div>
+
+<div>
+가중평균
+<div class="big-number" id="weightedResult"></div>
+<p id="weightedError"></p>
+</div>
+
+</div>
+
+<canvas id="distanceChart"></canvas>
+
+<p id="weightExplanation"></p>
+
+</div>
+
+</div>
+
+<div class="formula">
+d = wᵣ × dᵣ + (1 − wᵣ) × dₗ
+</div>
+
+<p class="small">
+실제 분석에서는 정답에 맞춰 가중치를 조절하는 것이 아니라,
+별도의 보정 데이터에서 추정한 오차 분산의 역수를 사용한다.
+</p>
+
+<footer>
+<span>가중평균 원리 체험</span>
+<span>04 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 5장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">05 | 가상 데이터 실험</div>
+
+<h2>센서 오차를 직접 바꿔 보자</h2>
+
+<p>
+센서의 오차 표준편차와 편향을 조절하면
+5,000개의 가상 평가 데이터를 다시 분석한다.
+</p>
+
+<div class="grid">
+
+<div class="panel">
+
+<h3>실험 조건</h3>
+
+<div class="preset">
+
+<button onclick="setPreset('A')">조건 A</button>
+<button onclick="setPreset('B')">조건 B</button>
+<button onclick="setPreset('C')">조건 C</button>
+
+</div>
+
+<div class="slider-group">
+
+<label>
+레이더 오차 표준편차
+<span class="output" id="radarSDValue"></span>
+</label>
+
+<input type="range" id="radarSD"
+min="0.1" max="3" step="0.1" value="0.6">
+
+</div>
+
+<div class="slider-group">
+
+<label>
+라이다 오차 표준편차
+<span class="output" id="lidarSDValue"></span>
+</label>
+
+<input type="range" id="lidarSD"
+min="0.1" max="3" step="0.1" value="0.3">
+
+</div>
+
+<div class="slider-group">
+
+<label>
+라이다 측정 편향
+<span class="output" id="biasValue"></span>
+</label>
+
+<input type="range" id="bias"
+min="-3" max="3" step="0.1" value="0">
+
+</div>
+
+<hr>
+
+<div class="grid">
+
+<div>
+레이더 가중치
+<div class="big-number" id="radarWeight"></div>
+</div>
+
+<div>
+라이다 가중치
+<div class="big-number" id="lidarWeight"></div>
+</div>
+
+</div>
+
+</div>
+
+<div>
+
+<h3>센서별 측정 오차 산점도</h3>
+
+<canvas id="scatterChart"></canvas>
+
+<div class="legend" id="scatterLegend"></div>
+
+<div class="highlight" id="experimentSummary"></div>
+
+<button class="action"
+onclick="showPage(5); setMode('live')">
+오차 분석 결과 확인하기 →
+</button>
+
+</div>
+
+</div>
+
+<p class="small">
+가중치 산출용 데이터 1,000개와 별도의 평가용 데이터
+5,000개를 사용하는 가상 분석이다.
+편향은 보정 이후 발생한다고 가정한다.
+실제 센서의 성능 사양은 아니다.
+</p>
+
+<footer>
+<span>Python 탐구를 JavaScript로 재현</span>
+<span>05 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 6장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">06 | 탐구 결과 1</div>
+
+<h2>가중평균은 오차를 줄였을까?</h2>
+
+<p>
+평균제곱오차(MSE)는 측정값과 실제값 사이의
+차이를 제곱하여 평균한 값이다.
+값이 작을수록 오차가 작다.
+</p>
+
+<div class="formula">
+MSE = Σ(측정값 − 실제값)² / n
+</div>
+
+<div class="preset">
+
+<button onclick="setMode('reference')">
+기존 Colab 분석 결과
+</button>
+
+<button onclick="setMode('live')">
+내가 조작한 실험 결과
+</button>
+
+</div>
+
+<div class="grid">
+
+<div>
+
+<canvas id="mseChart"></canvas>
+
+<div class="legend" id="mseLegend"></div>
+
+<div class="table-wrap" id="mseTable"></div>
+
+</div>
+
+<div>
+
+<div class="panel" id="mseSummary"></div>
+
+<div class="warning">
+조건 C에서는 라이다에 보정되지 않은
+측정 편향이 발생하여 가중평균의 성능이 저하되었다.
+</div>
+
+</div>
+
+</div>
+
+<footer>
+<span>평균제곱오차 분석 · 단위 m²</span>
+<span>06 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 7장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">07 | 탐구 결과 2 및 가설 수정</div>
+
+<h2>센서 융합이 항상 유리한 것은 아니었다</h2>
+
+<p>
+각 센서의 측정 거리를 기존 충돌 위험도 판단
+모델에 입력한 결과와, 오차 없는 거리로 계산한
+기준 분류 결과를 비교하였다.
+</p>
+
+<div class="preset">
+
+<button onclick="setMode('reference')">
+기존 Colab 분석 결과
+</button>
+
+<button onclick="setMode('live')">
+내가 조작한 실험 결과
+</button>
+
+</div>
+
+<div class="grid">
+
+<div>
+
+<canvas id="accuracyChart"></canvas>
+
+<div class="legend" id="accuracyLegend"></div>
+
+<div class="table-wrap" id="accuracyTable"></div>
+
+</div>
+
+<div>
+
+<div class="panel" id="accuracySummary"></div>
+
+<div class="highlight">
+
+<h3>수정된 가설</h3>
+
+센서의 무작위 오차가 독립적이고 신뢰도가
+적절히 추정된 경우 가중평균이 유용할 수 있다.
+
+그러나 보정되지 않은 편향이 존재하면
+오히려 정확도가 저하될 수 있다.
+
+</div>
+
+</div>
+
+</div>
+
+<p class="small">
+분류 일치율은 기존 교육용 모델의 기준 분류와
+일치하는 정도이며 실제 차량의 안전 성능이 아니다.
+</p>
+
+<footer>
+<span>가설 검증 및 수정</span>
+<span>07 / 08</span>
+</footer>
+
+</section>
+
+
+<!-- ==================== 8장 ==================== -->
+
+<section class="page">
+
+<div class="kicker">08 | 결론 및 후속 탐구</div>
+
+<h2>
+중요한 것은 센서의 개수가 아니라
+정보의 신뢰성이다.
+</h2>
+
+<hr>
+
+<div class="grid">
+
+<div>
+
+<h3>탐구 결론</h3>
+
+<p>
+조건 A와 B에서는 가중평균이 측정 오차와
+분류 일치율에서 우수한 결과를 보였다.
+</p>
+
+<p>
+그러나 조건 C에서는 센서의 계통오차가
+가중치 산출에 반영되지 않아 성능이 저하되었다.
+</p>
+
+<div class="highlight">
+측정값의 변동이 작다고 해서
+반드시 실제값에 가까운 것은 아니다.
+</div>
+
+</div>
+
+<div>
+
+<h3>후속 탐구</h3>
+
+<ul>
+<li>센서 편향 탐지 및 보정</li>
+<li>환경에 따른 동적 가중치 설정</li>
+<li>센서 융합과 신호 처리 알고리즘</li>
+<li>공개된 실제 센서 데이터 활용</li>
+</ul>
+
+<h3>탐구의 한계</h3>
+
+<p>
+가상 센서 데이터를 사용하였으며
+실제 센서의 상관관계, 검출 실패, 차량 운동 등의
+복잡한 요소는 고려하지 못하였다.
+</p>
+
+</div>
+
+</div>
+
+<hr>
+
+<h3>참고 자료</h3>
+
+<ol>
+
+<li>리카이푸·천치우판, 『AI 2041』, 한빛비즈.</li>
+
+<li>
+<a href="https://ksp.etri.re.kr/ksp/article/read?id=11837"
+target="_blank" rel="noopener">
+ETRI, 자율 주행 자동차 기술 동향 (2013)
+</a>
+</li>
+
+<li>
+<a href="https://ksp.etri.re.kr/ksp/report/read?id=18269"
+target="_blank" rel="noopener">
+ETRI, 자율 주행 자동차를 위한 주야/전천후
+비디오 SAR 기술 연구 (2020)
+</a>
+</li>
+
+<li>
+<a href="https://www.nist.gov/system/files/documents/2017/05/09/combine-1.pdf#page=27"
+target="_blank" rel="noopener">
+NIST, James Yen, Combining Information (2002), p.27
+</a>
+</li>
+
+<li>
+직접 실행한 Python 센서 융합 분석,
+Google Colab, 난수 시드 42
+</li>
+
+</ol>
+
+<p class="small">
+웹 실험은 기존 Python 분석과 같은 개념을
+JavaScript로 구현한 것으로, 난수 생성 방식의 차이로
+Colab의 수치와 조금 다를 수 있다.
+</p>
+
+<footer>
+<span>교과 연계 심화 탐구 프로젝트</span>
+<span>08 / 08</span>
+</footer>
+
+</section>
+
+</div>
+
+<!-- 페이지 넘기기 -->
+
+<div class="controls">
+
+<button id="prevButton" onclick="prevPage()">
+← 이전 페이지
+</button>
+
+<span id="pageNumber"></span>
+
+<button id="nextButton" onclick="nextPage()">
+다음 페이지 →
+</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   1. 페이지 넘기기 및 목차
+========================================= */
+
+const pages = document.querySelectorAll(".page");
+
+let currentPage = 0;
+
+const titles = [
+    "표지",
+    "탐구 동기",
+    "센서 원리",
+    "센서 융합",
+    "가상 실험",
+    "오차 분석",
+    "가설 수정",
+    "결론"
+];
+
+const navigation = document.getElementById("navigation");
+
+titles.forEach((title, index) => {
+    const button = document.createElement("button");
+
+    button.textContent = `${index + 1}. ${title}`;
+
+    button.onclick = () => showPage(index);
+
+    navigation.appendChild(button);
+});
+
+function showPage(index) {
+
+    currentPage = Math.max(0, Math.min(index, pages.length - 1));
+
+    pages.forEach((page, i) => {
+        page.classList.toggle("active", i === currentPage);
+    });
+
+    navigation.querySelectorAll("button").forEach((button, i) => {
+        button.classList.toggle("active", i === currentPage);
+    });
+
+    document.getElementById("pageNumber").textContent =
+        `${currentPage + 1} / ${pages.length}`;
+
+    document.getElementById("prevButton").disabled =
+        currentPage === 0;
+
+    document.getElementById("nextButton").textContent =
+        currentPage === 7 ? "처음으로 ↺" : "다음 페이지 →";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    requestAnimationFrame(drawCurrentPage);
+}
+
+function nextPage() {
+    showPage(currentPage === 7 ? 0 : currentPage + 1);
+}
+
+function prevPage() {
+    showPage(currentPage - 1);
+}
+
+/* 키보드 방향키 */
+
+document.addEventListener("keydown", event => {
+
+    if (event.target.tagName === "INPUT") return;
+
+    if (event.key === "ArrowRight") nextPage();
+
+    if (event.key === "ArrowLeft") prevPage();
+
+});
+
+/* 모바일 스와이프 */
+
+let touchX = null;
+let touchY = null;
+
+document.getElementById("book").addEventListener(
+    "touchstart",
+    event => {
+
+        if (event.target.closest("input, button, a")) return;
+
+        touchX = event.touches[0].clientX;
+        touchY = event.touches[0].clientY;
+
+    },
+    { passive: true }
+);
+
+document.getElementById("book").addEventListener(
+    "touchend",
+    event => {
+
+        if (touchX === null) return;
+
+        const dx = event.changedTouches[0].clientX - touchX;
+        const dy = event.changedTouches[0].clientY - touchY;
+
+        touchX = null;
+        touchY = null;
+
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+
+            if (dx < 0) nextPage();
+            else prevPage();
+
+        }
+
+    },
+    { passive: true }
+);
+
+
+/* =========================================
+   2. 공통 변수 및 함수
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+const colors = [
+    "#204d75",
+    "#a64a2b",
+    "#53765f",
+    "#6e617c"
+];
+
+const modelNames = [
+    "레이더",
+    "라이다",
+    "단순 평균",
+    "가중평균"
+];
+
+function createLegend(id) {
+
+    $(id).innerHTML = modelNames.map((name, i) =>
+
+        `<span>
+            <i class="dot"
+            style="background:${colors[i]}"></i>
+            ${name}
+        </span>`
+
+    ).join("");
+
+}
+
+["scatterLegend", "mseLegend", "accuracyLegend"]
+    .forEach(createLegend);
+
+function getCanvas(id) {
+
+    const canvas = $(id);
+
+    const rect = canvas.getBoundingClientRect();
+
+    if (rect.width === 0 || rect.height === 0) return null;
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.scale(ratio, ratio);
+
+    return {
+        ctx,
+        width: rect.width,
+        height: rect.height
+    };
+}
+
+
+/* =========================================
+   3. 레이더 및 라이다 측정 원리 도식
+========================================= */
+
+function drawSensor(id, isLidar) {
+
+    const c = getCanvas(id);
+
+    if (!c) return;
+
+    const { ctx, width, height } = c;
+
+    const x1 = width * 0.2;
+    const x2 = width * 0.8;
+    const y = height * 0.5;
+
+    ctx.fillStyle = "#303d45";
+
+    ctx.fillRect(x1 - 22, y - 25, 44, 50);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+
+    ctx.fillText(isLidar ? "LiDAR" : "Radar", x1, y + 5);
+
+    ctx.fillStyle = "#888";
+    ctx.fillRect(x2 - 15, y - 45, 30, 90);
+
+    ctx.strokeStyle = isLidar ? colors[1] : colors[0];
+    ctx.lineWidth = 2;
+
+    if (isLidar) {
+
+        for (let i = -3; i <= 3; i++) {
+
+            ctx.beginPath();
+            ctx.moveTo(x1 + 22, y);
+            ctx.lineTo(x2 - 15, y + i * 13);
+            ctx.stroke();
+
+        }
+
+    } else {
+
+        for (let i = 1; i <= 3; i++) {
+
+            ctx.beginPath();
+
+            ctx.ellipse(
+                x1 + 22, y,
+                (x2 - x1 - 45) * i / 3,
+                i * 23,
+                0, -0.7, 0.7
+            );
+
+            ctx.stroke();
+
+        }
+
+    }
+
+    ctx.setLineDash([5, 5]);
+
+    ctx.beginPath();
+    ctx.moveTo(x2 - 15, y + 30);
+    ctx.lineTo(x1 + 22, y + 20);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#222";
+
+    ctx.fillText("센서", x1, height - 18);
+    ctx.fillText("반사체", x2, height - 18);
+    ctx.fillText("반사 신호", width / 2, 25);
+
+}
+
+
+/* =========================================
+   4. 가중평균 체험
+========================================= */
+
+function updateWeight() {
+
+    const radar = Number($("radarDistance").value);
+
+    const lidar = Number($("lidarDistance").value);
+
+    const weight = Number($("weight").value) / 100;
+
+    const actual = 30;
+
+    const simple = (radar + lidar) / 2;
+
+    const weighted =
+        radar * weight + lidar * (1 - weight);
+
+    $("radarValue").textContent = radar.toFixed(1) + "m";
+
+    $("lidarValue").textContent = lidar.toFixed(1) + "m";
+
+    $("weightValue").textContent =
+        Math.round(weight * 100) + "%";
+
+    $("simpleResult").textContent =
+        simple.toFixed(2) + "m";
+
+    $("weightedResult").textContent =
+        weighted.toFixed(2) + "m";
+
+    const e1 = Math.abs(simple - actual);
+    const e2 = Math.abs(weighted - actual);
+
+    $("simpleError").textContent =
+        "절대오차: " + e1.toFixed(2) + "m";
+
+    $("weightedError").textContent =
+        "절대오차: " + e2.toFixed(2) + "m";
+
+    $("weightExplanation").textContent =
+        Math.abs(e1 - e2) < 0.000001
+        ? "두 방식의 오차가 같다."
+        : e2 < e1
+        ? "가중평균이 실제 거리에 더 가깝다."
+        : "단순 평균이 실제 거리에 더 가깝다.";
+
+    drawDistanceChart([radar, lidar, simple, weighted]);
+
+}
+
+function resetWeight() {
+
+    $("radarDistance").value = 29;
+    $("lidarDistance").value = 33;
+    $("weight").value = 75;
+
+    updateWeight();
+
+}
+
+["radarDistance", "lidarDistance", "weight"].forEach(id => {
+
+    $(id).addEventListener("input", updateWeight);
+
+});
+
+function drawDistanceChart(values) {
+
+    const c = getCanvas("distanceChart");
+
+    if (!c) return;
+
+    const { ctx, width, height } = c;
+
+    const left = 90;
+    const right = 25;
+
+    const x = v => left + (v - 25) / 10 * (width - left - right);
+
+    ctx.strokeStyle = "#999";
+    ctx.setLineDash([4, 4]);
+
+    ctx.beginPath();
+    ctx.moveTo(x(30), 10);
+    ctx.lineTo(x(30), height - 25);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    ctx.font = "12px sans-serif";
+    ctx.fillStyle = "#555";
+    ctx.textAlign = "center";
+
+    ctx.fillText("실제 30m", x(30), 20);
+
+    values.forEach((value, i) => {
+
+        const y = 50 + i * (height - 75) / 4;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#222";
+        ctx.fillText(modelNames[i], 5, y + 4);
+
+        ctx.strokeStyle = "#ddd";
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.arc(x(value), y, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+    });
+
+    ctx.fillStyle = "#555";
+    ctx.textAlign = "center";
+
+    for (let i = 25; i <= 35; i += 2) {
+
+        ctx.fillText(i, x(i), height - 8);
+
+    }
+
+}
+
+
+/* =========================================
+   5. 가상 데이터 생성
+========================================= */
+
+const N = 5000;
+
+const N_CAL = 1000;
+
+/* 고정 난수 시드 */
+
+let seed = 42;
+
+function random() {
+
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+
+    return (seed + 1) / 4294967297;
+
+}
+
+/* 정규분포 난수 생성: Box-Muller 변환 */
+
+function gaussianRandom() {
+
+    const u = random();
+    const v = random();
+
+    return Math.sqrt(-2 * Math.log(u)) *
+        Math.cos(2 * Math.PI * v);
+
+}
+
+/* 동일한 난수 표본을 사용해
+   변인을 바꿀 때 결과를 공정하게 비교 */
+
+const calibrationRadar = Array.from(
+    { length: N_CAL }, gaussianRandom
+);
+
+const calibrationLidar = Array.from(
+    { length: N_CAL }, gaussianRandom
+);
+
+const noiseRadar = Array.from(
+    { length: N }, gaussianRandom
+);
+
+const noiseLidar = Array.from(
+    { length: N }, gaussianRandom
+);
+
+/* 실제 거리 기준 안전여유거리 */
+
+const trueMargins = Array.from(
+    { length: N },
+    () => -6 + random() * 22
+);
+
+function variance(arr) {
+
+    const mean =
+        arr.reduce((a, b) => a + b, 0) / arr.length;
+
+    return arr.reduce(
+        (sum, x) => sum + (x - mean) ** 2, 0
+    ) / (arr.length - 1);
+
+}
+
+const baseRadarVariance = variance(calibrationRadar);
+
+const baseLidarVariance = variance(calibrationLidar);
+
+/* 기존 1학기 교육용 위험도 분류 기준 */
+
+function judgeRisk(margin) {
+
+    if (margin < 0) return 0; // 위험
+
+    if (margin < 10) return 1; // 주의
+
+    return 2; // 안전
+
+}
+
+
+/* =========================================
+   6. 센서 융합 및 실시간 분석
+========================================= */
+
+let liveResults = {};
+
+function runExperiment() {
+
+    const radarSD = Number($("radarSD").value);
+
+    const lidarSD = Number($("lidarSD").value);
+
+    const bias = Number($("bias").value);
+
+    /* 보정 데이터로부터 분산 추정 */
+
+    const radarVariance =
+        baseRadarVariance * radarSD ** 2;
+
+    const lidarVariance =
+        baseLidarVariance * lidarSD ** 2;
+
+    /* 역분산 가중 평균 */
+
+    const wr =
+        (1 / radarVariance) /
+        (1 / radarVariance + 1 / lidarVariance);
+
+    const wl = 1 - wr;
+
+    $("radarSDValue").textContent =
+        radarSD.toFixed(1) + "m";
+
+    $("lidarSDValue").textContent =
+        lidarSD.toFixed(1) + "m";
+
+    $("biasValue").textContent =
+        (bias > 0 ? "+" : "") + bias.toFixed(1) + "m";
+
+    $("radarWeight").textContent =
+        (wr * 100).toFixed(1) + "%";
+
+    $("lidarWeight").textContent =
+        (wl * 100).toFixed(1) + "%";
+
+    const mse = [0, 0, 0, 0];
+
+    const accuracy = [0, 0, 0, 0];
+
+    const underestimated = [0, 0, 0, 0];
+
+    const samples = [[], [], [], []];
+
+    for (let i = 0; i < N; i++) {
+
+        const er = noiseRadar[i] * radarSD;
+
+        const el = noiseLidar[i] * lidarSD + bias;
+
+        const errors = [
+            er,
+            el,
+            (er + el) / 2,
+            wr * er + wl * el
+        ];
+
+        const originalRisk = judgeRisk(trueMargins[i]);
+
+        for (let j = 0; j < 4; j++) {
+
+            const error = errors[j];
+
+            mse[j] += error ** 2;
+
+            const estimatedRisk =
+                judgeRisk(trueMargins[i] + error);
+
+            if (estimatedRisk === originalRisk) {
+                accuracy[j]++;
+            }
+
+            if (estimatedRisk > originalRisk) {
+                underestimated[j]++;
+            }
+
+            if (i < 40) {
+                samples[j].push(error);
+            }
+
+        }
+
+    }
+
+    liveResults = {
+
+        name: "내 실험",
+
+        mse: mse.map(x => x / N),
+
+        accuracy: accuracy.map(x => x / N * 100),
+
+        underestimated: underestimated.map(x => x / N * 100),
+
+        samples
+
+    };
+
+    const best = liveResults.mse.indexOf(
+        Math.min(...liveResults.mse)
+    );
+
+    $("experimentSummary").innerHTML =
+
+        `<b>현재 가장 정확한 측정 방식</b><br>
+         ${modelNames[best]}<br>
+         MSE: ${liveResults.mse[best].toFixed(3)} m²`;
+
+    drawCurrentPage();
+
+}
+
+
+/* A, B, C 조건 버튼 */
+
+function setPreset(condition) {
+
+    const presets = {
+
+        A: [0.6, 0.3, 0],
+
+        B: [0.6, 2.0, 0],
+
+        C: [0.6, 0.3, 1.5]
+
+    };
+
+    const values = presets[condition];
+
+    $("radarSD").value = values[0];
+
+    $("lidarSD").value = values[1];
+
+    $("bias").value = values[2];
+
+    runExperiment();
+
+}
+
+["radarSD", "lidarSD", "bias"].forEach(id => {
+
+    $(id).addEventListener("input", runExperiment);
+
+});
+
+
+/* =========================================
+   7. 측정 오차 산점도
+========================================= */
+
+function drawScatterChart() {
+
+    const c = getCanvas("scatterChart");
+
+    if (!c || !liveResults.samples) return;
+
+    const { ctx, width, height } = c;
+
+    const left = 40;
+    const right = 15;
+    const top = 15;
+    const bottom = 30;
+
+    const w = width - left - right;
+
+    const h = height - top - bottom;
+
+    const maxError = Math.max(
+        1,
+        ...liveResults.samples.flat().map(Math.abs)
+    ) * 1.1;
+
+    ctx.font = "11px sans-serif";
+
+    /* 격자선 */
+
+    for (let i = 0; i <= 4; i++) {
+
+        const y = top + h * i / 4;
+
+        const value = maxError - 2 * maxError * i / 4;
+
+        ctx.strokeStyle = "#ddd";
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#555";
+        ctx.textAlign = "right";
+
+        ctx.fillText(value.toFixed(1), left - 5, y + 4);
+
+    }
+
+    /* 오차 0 기준선 */
+
+    ctx.strokeStyle = "#333";
+
+    ctx.setLineDash([5, 5]);
+
+    ctx.beginPath();
+    ctx.moveTo(left, top + h / 2);
+    ctx.lineTo(width - right, top + h / 2);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    /* 산점도 */
+
+    liveResults.samples.forEach((samples, j) => {
+
+        ctx.fillStyle = colors[j];
+
+        ctx.globalAlpha = 0.75;
+
+        samples.forEach((error, i) => {
+
+            const x = left + (i + 0.5) / 40 * w;
+
+            const y = top + (maxError - error) /
+                (2 * maxError) * h;
+
+            ctx.beginPath();
+
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+
+            ctx.fill();
+
+        });
+
+    });
+
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = "#555";
+    ctx.textAlign = "center";
+
+    ctx.fillText("평가 표본 번호", width / 2, height - 8);
+
+}
+
+
+/* =========================================
+   8. 기존 Colab 분석 결과
+========================================= */
+
+const referenceResults = [
+
+    {
+        name: "A",
+
+        mse: [0.358, 0.091, 0.114, 0.074],
+
+        accuracy: [95.80, 97.72, 97.66, 98.00]
+    },
+
+    {
+        name: "B",
+
+        mse: [0.368, 4.065, 1.107, 0.337],
+
+        accuracy: [95.72, 85.00, 92.60, 96.04]
+    },
+
+    {
+        name: "C",
+
+        mse: [0.369, 2.330, 0.667, 1.492],
+
+        accuracy: [96.02, 85.92, 92.80, 88.58]
+    }
+
+];
+
+let mode = "reference";
+
+function setMode(newMode) {
+
+    mode = newMode;
+
+    drawCurrentPage();
+
+}
+
+
+/* =========================================
+   9. 막대그래프 생성
+========================================= */
+
+function drawBarChart(canvasID, data, key) {
+
+    const c = getCanvas(canvasID);
+
+    if (!c) return;
+
+    const { ctx, width, height } = c;
+
+    const left = 45;
+    const right = 12;
+    const top = 15;
+    const bottom = 30;
+
+    const w = width - left - right;
+
+    const h = height - top - bottom;
+
+    const max = key === "accuracy"
+
+        ? 100
+
+        : Math.max(
+            0.1,
+            ...data.flatMap(d => d[key])
+        ) * 1.15;
+
+    ctx.font = "11px sans-serif";
+
+    for (let i = 0; i <= 4; i++) {
+
+        const y = top + h * i / 4;
+
+        const value = max * (1 - i / 4);
+
+        ctx.strokeStyle = "#ddd";
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#555";
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            key === "accuracy"
+                ? Math.round(value) + "%"
+                : value.toFixed(2),
+            left - 5,
+            y + 4
+        );
+
+    }
+
+    const groupWidth = w / data.length;
+
+    const barWidth = Math.min(45, groupWidth * 0.8 / 4);
+
+    data.forEach((row, i) => {
+
+        const center = left + groupWidth * (i + 0.5);
+
+        row[key].forEach((value, j) => {
+
+            const barHeight = value / max * h;
+
+            const x = center + (j - 2) * barWidth;
+
+            ctx.fillStyle = colors[j];
+
+            ctx.fillRect(
+                x + 1,
+                top + h - barHeight,
+                barWidth - 2,
+                barHeight
+            );
+
+        });
+
+        ctx.textAlign = "center";
+
+        ctx.fillStyle = "#555";
+
+        ctx.fillText(row.name, center, height - 10);
+
+    });
+
+}
+
+
+/* =========================================
+   10. 결과표 생성
+========================================= */
+
+function createTable(data, key) {
+
+    let html = "<table><thead><tr><th>모델</th>";
+
+    data.forEach(row => {
+
+        html += `<th>${row.name}</th>`;
+
+    });
+
+    html += "</tr></thead><tbody>";
+
+    modelNames.forEach((name, i) => {
+
+        html += `<tr><td>${name}</td>`;
+
+        data.forEach(row => {
+
+            const value = row[key][i];
+
+            html += "<td>" +
+
+                (key === "accuracy"
+
+                    ? value.toFixed(2) + "%"
+
+                    : value.toFixed(3))
+
+                + "</td>";
+
+        });
+
+        html += "</tr>";
+
+    });
+
+    html += "</tbody></table>";
+
+    return html;
+
+}
+
+
+/* =========================================
+   11. MSE 분석 결과 표시
+========================================= */
+
+function drawMSE() {
+
+    const data = mode === "reference"
+
+        ? referenceResults
+
+        : [liveResults];
+
+    drawBarChart("mseChart", data, "mse");
+
+    $("mseTable").innerHTML = createTable(data, "mse");
+
+    if (mode === "reference") {
+
+        $("mseSummary").innerHTML = \`
+            <h3>조건 B</h3>
+            <div class="big-number">69.6% 감소</div>
+            <p>단순 평균 MSE: 1.107 m²</p>
+            <p>가중평균 MSE: 0.337 m²</p>
+            <hr>
+            조건 A와 B에서는 가중평균의 오차가
+            가장 작았다.
+        \`;
+
+    } else {
+
+        const best = liveResults.mse.indexOf(
+            Math.min(...liveResults.mse)
+        );
+
+        $("mseSummary").innerHTML = \`
+            <h3>실시간 분석 결과</h3>
+            가장 낮은 MSE
+            <div class="big-number">
+                \${liveResults.mse[best].toFixed(3)} m²
+            </div>
+            <p>\${modelNames[best]}</p>
+            <button class="action" onclick="showPage(4)">
+                변인 다시 조절하기
+            </button>
+        \`;
+
+    }
+
+}
+
+
+/* =========================================
+   12. 위험도 분류 결과 표시
+========================================= */
+
+function drawAccuracy() {
+
+    const data = mode === "reference"
+
+        ? referenceResults
+
+        : [liveResults];
+
+    drawBarChart("accuracyChart", data, "accuracy");
+
+    $("accuracyTable").innerHTML =
+        createTable(data, "accuracy");
+
+    if (mode === "reference") {
+
+        $("accuracySummary").innerHTML = \`
+            <h3>조건 C의 분류 일치율</h3>
+
+            레이더 단독
+
+            <div class="big-number">96.02%</div>
+
+            가중평균
+
+            <div class="big-number"
+            style="color:#a64a2b">88.58%</div>
+
+            <p>
+            가중평균의 일치율이
+            7.44%p 낮게 나타났다.
+            </p>
+        \`;
+
+    } else {
+
+        const best = liveResults.accuracy.indexOf(
+            Math.max(...liveResults.accuracy)
+        );
+
+        $("accuracySummary").innerHTML = \`
+            <h3>실시간 분석 결과</h3>
+
+            가장 높은 분류 일치율
+
+            <div class="big-number">
+                \${liveResults.accuracy[best].toFixed(2)}%
+            </div>
+
+            <p>\${modelNames[best]}</p>
+
+            <p>
+            가중평균이 위험을 기준보다 낮게 분류한 비율:
+            \${liveResults.underestimated[3].toFixed(2)}%
+            </p>
+
+            <button class="action" onclick="showPage(4)">
+                변인 다시 조절하기
+            </button>
+        \`;
+
+    }
+
+}
+
+
+/* =========================================
+   13. 페이지별 그래프 그리기
+========================================= */
+
+function drawCurrentPage() {
+
+    if (currentPage === 2) {
+
+        drawSensor("radarDiagram", false);
+
+        drawSensor("lidarDiagram", true);
+
+    }
+
+    if (currentPage === 3) {
+
+        updateWeight();
+
+    }
+
+    if (currentPage === 4) {
+
+        drawScatterChart();
+
+    }
+
+    if (currentPage === 5) {
+
+        drawMSE();
+
+    }
+
+    if (currentPage === 6) {
+
+        drawAccuracy();
+
+    }
+
+}
+
+window.addEventListener("resize", drawCurrentPage);
+
+/* 초기 실행 */
+
+updateWeight();
+
+runExperiment();
+
+showPage(0);
+
+</script>
+
+</body>
+</html>
